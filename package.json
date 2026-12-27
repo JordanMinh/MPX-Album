@@ -1,0 +1,13 @@
+{
+  "name": "mpx-personal-albums",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Không gian album ảnh cá nhân MPX",
+  "scripts": {
+    "start": "node server.js",
+    "build:pages": "node scripts/build-pages.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
