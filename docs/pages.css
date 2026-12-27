@@ -13,3 +13,4 @@
 .create-form label{display:grid;gap:6px;font-weight:650;font-size:14px}
 .create-form input,.create-form textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-weight:400}
 #create-result input{margin:8px 0}
+img.drive-preview,img.drive-frame{object-fit:contain}
