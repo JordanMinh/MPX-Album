@@ -12,7 +12,7 @@ const icon = n => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+({
 const brand='<a class="brand" href="./"><span class="brand-mark">'+icon('logo')+'</span>MPX</a>';
 const art='<svg class="hero-illustration" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-label="Minh họa album"><defs><linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#f9e8ee"/><stop offset=".5" stop-color="#e9b6cc"/><stop offset="1" stop-color="#bb7898"/></linearGradient><linearGradient id="hill" x2="1" y2="1"><stop stop-color="#8d6880"/><stop offset="1" stop-color="#493649"/></linearGradient></defs><rect width="600" height="420" fill="url(#sky)"/><circle cx="432" cy="113" r="45" fill="#fff0e9" opacity=".85"/><path d="M0 265 110 158 195 230 306 133 420 244 510 175 600 243V420H0Z" fill="#bd88a1"/><path d="M0 312 126 218 231 291 355 207 473 298 600 232V420H0Z" fill="#9b708a"/><path d="M0 329 115 276 214 313 350 258 488 332 600 270V420H0Z" fill="url(#hill)"/><path d="M0 375 138 315 260 349 406 300 600 355V420H0Z" fill="#514052"/><path d="M0 398 170 347 300 377 470 333 600 376V420H0Z" fill="#392d3b"/></svg>';
 let albums=[], current=null, marks={};
-function header(){return '<header class="site-header"><div class="wrap header-inner">'+brand+'<nav class="nav"><a href="./#cach-dung">Cách sử dụng</a><a href="./#album">Album</a></nav><a class="btn btn-primary" href="./#album">Xem album</a></div></header>';}
+function header(){return '<header class="site-header"><div class="wrap header-inner">'+brand+'<nav class="nav"><a href="./#cach-dung">Cách sử dụng</a><a href="./#album">Album</a><a href="./?tao">Tạo album</a></nav><a class="btn btn-primary" href="./#album">Xem album</a></div></header>';}
 function footer(){return '<footer><div class="wrap footer-inner">'+brand+'<span>MPX · Không gian album ảnh</span></div></footer>';}
 function driveInfo(p){
   try {
@@ -60,6 +60,9 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.matches('[data-note]')&&marks[e.target.dataset.note]){marks[e.target.dataset.note].note=e.target.value;save();}});
 (async()=>{
+  const q=new URLSearchParams(location.search);
+  if(q.has('tao'))return createPage();
+  if(q.has('s'))return sharedPage(q.get('s'));
   try{
     const r=await fetch('./albums.json');if(!r.ok)throw new Error();
     albums=(await r.json()).albums||[];

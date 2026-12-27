@@ -9,3 +9,7 @@
 .album-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
 .album-directory a{border:1px solid var(--line);border-radius:17px;padding:22px;background:#fff}
 .album-directory a:hover{background:#fcf0f5}
+.create-form{display:grid;gap:16px;max-width:640px;margin:auto}
+.create-form label{display:grid;gap:6px;font-weight:650;font-size:14px}
+.create-form input,.create-form textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-weight:400}
+#create-result input{margin:8px 0}
