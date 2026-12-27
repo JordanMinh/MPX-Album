@@ -1,0 +1,11 @@
+.drive-frame{display:block;width:100%;height:100%;border:0;background:#f6eaf0}
+.drive-preview{width:100%;aspect-ratio:1.4;border:0;display:block;background:#f6eaf0}
+.hero-illustration{display:block;width:100%;height:100%}
+.cover .drive-frame{position:absolute;inset:0}
+.cover .cover-tag{pointer-events:none}
+.gallery .photo-body .row{justify-content:flex-start}
+.preview-modal{width:min(960px,100%)}
+.preview-modal iframe{width:100%;height:min(65vh,650px);border:0;margin:14px 0;background:#f6eaf0}
+.album-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.album-directory a{border:1px solid var(--line);border-radius:17px;padding:22px;background:#fff}
+.album-directory a:hover{background:#fcf0f5}
