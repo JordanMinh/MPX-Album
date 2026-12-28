@@ -44,8 +44,37 @@ function gallery(a){
 let shown=120;
 function draw(){
   const list=photos(current), count=list.filter(p=>marks[p.drive.id]).length;
-  app.innerHTML=header()+'<main class="workspace"><div class="wrap"><div class="workspace-head"><div><div class="eyebrow">Album chia sẻ</div><h1 class="page-title">'+esc(current.title)+'</h1><p class="subtle">Ảnh được mở từ Google Drive.</p></div><div class="row"><span class="pill">'+count+' ảnh đã chọn</span><button class="btn btn-primary" data-export '+(count?'':'disabled')+'>Xuất lựa chọn</button></div></div>'+
+  app.innerHTML=header()+'<main class="workspace"><div class="wrap"><div class="workspace-head"><div><div class="eyebrow">Album chia sẻ</div><h1 class="page-title">'+esc(current.title)+'</h1><p class="subtle">Ảnh được mở từ Google Drive.</p></div><div class="row"><span class="pill">'+count+' ảnh đã chọn</span><button class="btn btn-primary" data-export '+(count?'':'disabled')+'>'+(String(current.id).startsWith('s_')?'Gửi lựa chọn':'Xuất lựa chọn')+'</button>'+'</div></div>'+
     (list.length?'<div class="gallery">'+list.slice(0,shown).map((p,i)=>'<article class="photo-card"><a target="_blank" rel="noopener" href="'+esc(p.drive.view)+'"><img class="drive-preview" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="'+esc(p.name)+'" src="'+esc(p.drive.thumb)+'"></a><div class="photo-body"><div class="photo-name">'+esc(p.name)+'</div><div class="row"><button class="mini-btn '+(marks[p.drive.id]?'selected':'')+'" data-mark="'+i+'">'+icon('heart')+(marks[p.drive.id]?' Đã chọn':' Chọn')+'</button><a class="mini-btn" target="_blank" rel="noopener" href="'+esc(p.drive.download)+'">'+icon('download')+' Tải trên Drive</a></div>'+(marks[p.drive.id]?'<input class="photo-note" data-note="'+p.drive.id+'" placeholder="Ghi chú" maxlength="500" value="'+esc(marks[p.drive.id].note||'')+'">':'')+'</div></article>').join('')+'</div>'+(list.length>shown?'<p style="text-align:center"><button class="btn btn-primary" data-more>Xem thêm (còn '+(list.length-shown)+' ảnh)</button></p>':''):'<div class="empty">Album chưa có liên kết ảnh.</div>')+'</div></main>'+footer();
+}
+// Bảng xuất: điện thoại và trình duyệt trong Zalo/Messenger hay chặn tải file
+function showExport(text){
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px';
+  d.innerHTML='<div class="panel" role="dialog" aria-label="Ảnh đã chọn" style="width:100%;max-width:520px;display:grid;gap:10px;background:#fff;color:#18151b">'+
+    '<strong>Ảnh đã chọn</strong><textarea readonly rows="10" style="width:100%;font-size:16px"></textarea>'+
+    '<button class="btn btn-primary" data-x="copy">Sao chép</button>'+
+    (navigator.share?'<button class="mini-btn" data-x="share">Chia sẻ (Zalo, Messenger…)</button>':'')+
+    '<button class="mini-btn" data-x="save">Tải file .txt</button><button class="mini-btn" data-x="close">Đóng</button></div>';
+  const area=d.querySelector('textarea');area.value=text;
+  d.onclick=async e=>{
+    const b=e.target.closest('[data-x]');if(!b)return;
+    const x=b.dataset.x;
+    if(x==='close')d.remove();
+    if(x==='copy'){
+      area.select();area.setSelectionRange(0,text.length);
+      let ok=false;
+      try{await navigator.clipboard.writeText(text);ok=true;}catch{ok=document.execCommand('copy');}
+      b.textContent=ok?'Đã sao chép':'Hãy nhấn giữ vào ô trên để chép';
+    }
+    if(x==='share')try{await navigator.share({text});}catch{}
+    if(x==='save'){
+      const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));
+      const a=document.createElement('a');a.href=url;a.download='MPX-lua-chon.txt';
+      document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+  };
+  document.body.append(d);
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-more]')){shown+=120;draw();return;}
@@ -56,8 +85,8 @@ document.addEventListener('click',e=>{
     save();draw();
   } else {
     const lines=photos(current).filter(p=>marks[p.drive.id]).map(p=>p.name+(marks[p.drive.id].note?' — '+marks[p.drive.id].note:''));
-    const url=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;a.download='MPX-lua-chon.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const text=lines.join('\n');
+    if(String(current.id).startsWith('s_'))sendSelection(text);else showExport(text);
   }
 });
 document.addEventListener('input',e=>{if(e.target.matches('[data-note]')&&marks[e.target.dataset.note]){marks[e.target.dataset.note].note=e.target.value;save();}});

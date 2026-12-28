@@ -67,3 +67,26 @@ document.addEventListener('click', async e => {
     } catch (err) { del.textContent = err.message; }
   }
 });
+
+let sending = false;
+async function sendSelection(text) {
+  if (sending) return;
+  const customer = (prompt('Tên của bạn (gửi lại cùng tên để cập nhật lựa chọn):') || '').trim();
+  if (!customer) return;
+  const picks = photos(current).filter(p => marks[p.drive.id]).map(p => ({ id: p.drive.id, note: marks[p.drive.id].note || '' }));
+  const box = document.createElement('div');
+  box.setAttribute('role', 'status');
+  box.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;padding:16px;border-radius:12px;background:#18151b;color:#fff;text-align:center;z-index:99';
+  box.textContent = 'Đang gửi danh sách, vui lòng không đóng trang…';
+  document.body.append(box);
+  sending = true;
+  try {
+    const r = await apiPost({ action: 'select', id: new URLSearchParams(location.search).get('s'), customer, picks });
+    box.textContent = 'Đã gửi danh sách ' + r.total + ' ảnh.';
+  } catch (err) {
+    box.textContent = 'Chưa gửi được: ' + err.message;
+    showExport(text); // để khách sao chép gửi tay
+  }
+  sending = false;
+  setTimeout(() => box.remove(), 8000);
+}
