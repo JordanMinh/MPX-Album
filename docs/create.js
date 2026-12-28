@@ -69,9 +69,25 @@ document.addEventListener('click', async e => {
 });
 
 let sending = false;
+// Không dùng prompt(): trình duyệt trong Messenger/Zalo có thể chặn
+function askName() {
+  return new Promise(resolve => {
+    const d = document.createElement('div');
+    d.id = 'name-box';
+    d.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);padding:80px 16px';
+    d.innerHTML = '<form style="max-width:420px;margin:auto;display:grid;gap:10px;background:#fff;color:#18151b;padding:20px;border-radius:18px">' +
+      '<label for="customer-name"><strong>Tên của bạn</strong></label>' +
+      '<input id="customer-name" required maxlength="60" style="font-size:16px;padding:12px;border:1px solid #ccc;border-radius:12px">' +
+      '<button class="btn btn-primary">Gửi</button><button type="button" class="mini-btn">Hủy</button></form>';
+    const done = value => { d.remove(); resolve(value); };
+    d.querySelector('form').onsubmit = e => { e.preventDefault(); const v = d.querySelector('input').value.trim(); if (v) done(v); };
+    d.querySelector('[type=button]').onclick = () => done('');
+    document.body.append(d);
+  });
+}
 async function sendSelection(text) {
-  if (sending) return;
-  const customer = (prompt('Tên của bạn (gửi lại cùng tên để cập nhật lựa chọn):') || '').trim();
+  if (sending || document.querySelector('#name-box')) return;
+  const customer = await askName();
   if (!customer) return;
   const picks = photos(current).filter(p => marks[p.drive.id]).map(p => ({ id: p.drive.id, note: marks[p.drive.id].note || '' }));
   const box = document.createElement('div');
