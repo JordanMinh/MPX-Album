@@ -41,12 +41,14 @@ function gallery(a){
   current=a;try{marks=JSON.parse(localStorage.getItem('mpx_pages_'+a.id)||'{}')||{};}catch{marks={};}
   draw();
 }
+let shown=120;
 function draw(){
   const list=photos(current), count=list.filter(p=>marks[p.drive.id]).length;
   app.innerHTML=header()+'<main class="workspace"><div class="wrap"><div class="workspace-head"><div><div class="eyebrow">Album chia sẻ</div><h1 class="page-title">'+esc(current.title)+'</h1><p class="subtle">Ảnh được mở từ Google Drive.</p></div><div class="row"><span class="pill">'+count+' ảnh đã chọn</span><button class="btn btn-primary" data-export '+(count?'':'disabled')+'>Xuất lựa chọn</button></div></div>'+
-    (list.length?'<div class="gallery">'+list.map((p,i)=>'<article class="photo-card"><a target="_blank" rel="noopener" href="'+esc(p.drive.view)+'"><img class="drive-preview" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="'+esc(p.name)+'" src="'+esc(p.drive.thumb)+'"></a><div class="photo-body"><div class="photo-name">'+esc(p.name)+'</div><div class="row"><button class="mini-btn '+(marks[p.drive.id]?'selected':'')+'" data-mark="'+i+'">'+icon('heart')+(marks[p.drive.id]?' Đã chọn':' Chọn')+'</button><a class="mini-btn" target="_blank" rel="noopener" href="'+esc(p.drive.download)+'">'+icon('download')+' Tải trên Drive</a></div>'+(marks[p.drive.id]?'<input class="photo-note" data-note="'+p.drive.id+'" placeholder="Ghi chú" maxlength="500" value="'+esc(marks[p.drive.id].note||'')+'">':'')+'</div></article>').join('')+'</div>':'<div class="empty">Album chưa có liên kết ảnh.</div>')+'</div></main>'+footer();
+    (list.length?'<div class="gallery">'+list.slice(0,shown).map((p,i)=>'<article class="photo-card"><a target="_blank" rel="noopener" href="'+esc(p.drive.view)+'"><img class="drive-preview" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="'+esc(p.name)+'" src="'+esc(p.drive.thumb)+'"></a><div class="photo-body"><div class="photo-name">'+esc(p.name)+'</div><div class="row"><button class="mini-btn '+(marks[p.drive.id]?'selected':'')+'" data-mark="'+i+'">'+icon('heart')+(marks[p.drive.id]?' Đã chọn':' Chọn')+'</button><a class="mini-btn" target="_blank" rel="noopener" href="'+esc(p.drive.download)+'">'+icon('download')+' Tải trên Drive</a></div>'+(marks[p.drive.id]?'<input class="photo-note" data-note="'+p.drive.id+'" placeholder="Ghi chú" maxlength="500" value="'+esc(marks[p.drive.id].note||'')+'">':'')+'</div></article>').join('')+'</div>'+(list.length>shown?'<p style="text-align:center"><button class="btn btn-primary" data-more>Xem thêm (còn '+(list.length-shown)+' ảnh)</button></p>':''):'<div class="empty">Album chưa có liên kết ảnh.</div>')+'</div></main>'+footer();
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-more]')){shown+=120;draw();return;}
   const b=e.target.closest('[data-mark],[data-export]');if(!b||!current)return;
   if(b.hasAttribute('data-mark')){
     const id=photos(current)[Number(b.dataset.mark)].drive.id;
